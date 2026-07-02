@@ -47,15 +47,12 @@ public class UserEntity {
     @Column(unique = true, nullable = false)
     private String email;
 
-    private String password;
-
     @OneToMany(
             mappedBy = "user",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE},
+            orphanRemoval = false,
             fetch = FetchType.LAZY
     )
-    @JsonIgnore
     @Builder.Default
     private List<TaskEntity> tasks = new ArrayList<>();
 
