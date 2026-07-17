@@ -11,12 +11,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
 /**
  * JwtFilter.java.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
@@ -39,32 +41,47 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        String email;
-
         try {
-            email = jwtService.extractUsername(token);
-        } catch (Exception e) {
+
+            if (!jwtService.isValid(token)) {
+                log.warn("Invalid JWT token for request: {}", request.getRequestURI());
+
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            String email = jwtService.extractUsername(token);
+
+            log.debug("JWT token valid for user: {}", email);
+
+            if (email != null &&
+                SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                UserDetails userDetails =
+                        customUserDetailsService.loadUserByUsername(email);
+
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(
+                                userDetails,
+                                null,
+                                userDetails.getAuthorities()
+                        );
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(auth);
+
+                log.debug("User authenticated: {}, roles: {}",
+                        email,
+                        userDetails.getAuthorities());
+            }
+
             filterChain.doFilter(request, response);
-            return;
+
+        } catch (Exception e) {
+
+            log.error("JWT authentication failed: {}", e.getMessage());
+
+            filterChain.doFilter(request, response);
         }
-
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-
-            UserDetails userDetails =
-                    customUserDetailsService.loadUserByUsername(email);
-
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities()
-                    );
-
-            SecurityContextHolder.getContext().setAuthentication(auth);
-        }
-
-        filterChain.doFilter(request, response);
     }
 }
-
-

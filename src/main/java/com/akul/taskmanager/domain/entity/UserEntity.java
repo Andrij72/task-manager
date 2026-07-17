@@ -11,7 +11,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -28,7 +27,6 @@ import java.util.List;
  * UserEntity.java.
  *
  * @author Andrii Kulynych
- * @since 4/28/2026
  */
 @Entity
 @Getter
@@ -65,10 +63,13 @@ public class UserEntity {
     @Builder.Default
     private List<TaskEntity> tasks = new ArrayList<>();
 
-    @OneToOne(mappedBy = "user",
+    @OneToMany(
+            mappedBy = "user",
             cascade = CascadeType.ALL,
-            orphanRemoval = true)
-    private RefreshTokenEntity refreshToken;
+            orphanRemoval = true
+    )
+    @Builder.Default
+    private List<RefreshTokenEntity> refreshTokens = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -76,5 +77,15 @@ public class UserEntity {
     @PrePersist
     private void onCreate() {
         createdAt = Instant.now();
+    }
+
+    public void addRefreshToken(RefreshTokenEntity refreshToken) {
+        refreshTokens.add(refreshToken);
+        refreshToken.setUser(this);
+    }
+
+    public void removeRefreshToken(RefreshTokenEntity refreshToken) {
+        refreshTokens.remove(refreshToken);
+        refreshToken.setUser(null);
     }
 }

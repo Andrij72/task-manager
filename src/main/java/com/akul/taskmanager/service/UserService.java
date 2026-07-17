@@ -52,6 +52,12 @@ public class UserService {
         return userMapper.toDto(userEntity);
     }
 
+    public UserResponse getByEmail(String email) {
+        UserEntity user = userRepository.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
+        return userMapper.toDto(user);
+    }
+
+
     public Page<UserResponse> getAll(Pageable pageable) {
         return userRepository.findAll(pageable)
                 .map(userMapper::toDto);

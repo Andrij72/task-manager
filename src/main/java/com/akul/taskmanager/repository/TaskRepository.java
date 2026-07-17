@@ -53,7 +53,8 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long>,
         where t.status = :status
         order by t.createdAt desc
     """)
-    List<TaskEntity> findRecentByStatus(@Param("status") Status status);
+    Page<TaskEntity> findRecentByStatus(@Param("status") Status status,
+                                        Pageable pageable);
 
     @Query("""
         select count(t)

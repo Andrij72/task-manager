@@ -107,17 +107,16 @@ public class TaskService {
     // =====================================================
     // RECENT
     // =====================================================
-    public List<TaskResponse> getRecent(Status status) {
-        return taskRepository.findRecentByStatus(status)
-                .stream()
-                .map(mapper::toDto)
-                .toList();
+    public Page<TaskResponse> getRecent(Status status, Pageable pageable) {
+        return taskRepository.findRecentByStatus(status, pageable)
+                .map(mapper::toDto);
     }
 
     // =====================================================
     // COUNT
     // =====================================================
     public long countByUser(Long userId) {
+
         return taskRepository.countByUserId(userId);
     }
 

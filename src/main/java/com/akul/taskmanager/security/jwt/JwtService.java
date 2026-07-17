@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
-
 
 /**
  * JwtService.java.
- *
  */
 @Service
 public class JwtService {
@@ -22,15 +22,24 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secret;
 
+    @Value("${jwt.access-expiration}")
+    private Duration accessExpiration;
+
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateToken(UserDetails user) {
+        Instant now = Instant.now();
+
         return Jwts.builder()
                 .subject(user.getUsername())
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
+                .claim("role", user.getAuthorities()
+                        .iterator()
+                        .next()
+                        .getAuthority())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(accessExpiration)))
                 .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
     }
@@ -49,12 +58,13 @@ public class JwtService {
 
     public boolean isValid(String token) {
         try {
-            Claims claims = extractAllClaims(token);
-            return !claims.getExpiration().before(new Date());
+            extractAllClaims(token);
+            return true;
         } catch (Exception e) {
             return false;
         }
     }
+
 
     public String extractRole(String token) {
         return extractAllClaims(token).get("role", String.class);

@@ -74,4 +74,10 @@ public class TaskController {
     ) {
         return taskService.getTasks(userId, status, pageable);
     }
+
+    @GetMapping("/recent")
+    public Page<TaskResponse> getRecentTasks(@RequestParam Status status,
+                                             Pageable pageable) {
+        return taskService.getRecent(status, pageable);
+    }
 }
