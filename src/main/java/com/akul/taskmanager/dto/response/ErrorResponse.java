@@ -1,5 +1,6 @@
-package com.akul.taskmanager.dto;
+package com.akul.taskmanager.dto.response;
 
+import com.akul.taskmanager.dto.error.ErrorDetail;
 import com.akul.taskmanager.exception.ErrorCode;
 
 import java.util.List;

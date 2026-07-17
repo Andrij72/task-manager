@@ -1,11 +1,11 @@
 package com.akul.taskmanager.service;
 
-import com.akul.taskmanager.domain.Status;
-import com.akul.taskmanager.domain.TaskEntity;
-import com.akul.taskmanager.domain.UserEntity;
-import com.akul.taskmanager.dto.TaskRequest;
-import com.akul.taskmanager.dto.TaskResponse;
-import com.akul.taskmanager.dto.TaskUpdateRequest;
+import com.akul.taskmanager.domain.enums.Status;
+import com.akul.taskmanager.domain.entity.TaskEntity;
+import com.akul.taskmanager.domain.entity.UserEntity;
+import com.akul.taskmanager.dto.request.TaskRequest;
+import com.akul.taskmanager.dto.response.TaskResponse;
+import com.akul.taskmanager.dto.request.TaskUpdateRequest;
 import com.akul.taskmanager.exception.TaskNotFoundException;
 import com.akul.taskmanager.exception.UserNotFoundException;
 import com.akul.taskmanager.mapper.TaskMapper;

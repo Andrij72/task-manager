@@ -1,4 +1,4 @@
-package com.akul.taskmanager.dto;
+package com.akul.taskmanager.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

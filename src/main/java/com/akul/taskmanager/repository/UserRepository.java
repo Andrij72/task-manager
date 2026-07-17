@@ -1,6 +1,6 @@
 package com.akul.taskmanager.repository;
 
-import com.akul.taskmanager.domain.UserEntity;
+import com.akul.taskmanager.domain.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

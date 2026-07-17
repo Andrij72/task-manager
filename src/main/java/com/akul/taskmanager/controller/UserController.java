@@ -1,11 +1,12 @@
 package com.akul.taskmanager.controller;
 
-import com.akul.taskmanager.dto.UserDetailResponse;
-import com.akul.taskmanager.dto.UserRequest;
-import com.akul.taskmanager.dto.UserResponse;
+import com.akul.taskmanager.dto.response.UserDetailResponse;
+import com.akul.taskmanager.dto.request.UserRequest;
+import com.akul.taskmanager.dto.response.UserResponse;
 import com.akul.taskmanager.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,6 +57,7 @@ public class UserController {
     }
 
     // DELETE user
+    @PreAuthorize("hasRolle('ADMIN')")
     @DeleteMapping("/{userId}")
     public void delete(@PathVariable Long userId) {
         userService.deleteUser(userId);

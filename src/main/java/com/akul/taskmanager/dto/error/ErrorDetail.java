@@ -1,4 +1,4 @@
-package com.akul.taskmanager.dto;
+package com.akul.taskmanager.dto.error;
 
 /**
  * FieldError.java.

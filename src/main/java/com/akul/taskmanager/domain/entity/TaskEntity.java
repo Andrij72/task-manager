@@ -1,5 +1,6 @@
-package com.akul.taskmanager.domain;
+package com.akul.taskmanager.domain.entity;
 
+import com.akul.taskmanager.domain.enums.Status;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

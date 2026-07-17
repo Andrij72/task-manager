@@ -1,9 +1,9 @@
 package com.akul.taskmanager.controller;
 
-import com.akul.taskmanager.domain.Status;
-import com.akul.taskmanager.dto.TaskRequest;
-import com.akul.taskmanager.dto.TaskResponse;
-import com.akul.taskmanager.dto.TaskUpdateRequest;
+import com.akul.taskmanager.domain.enums.Status;
+import com.akul.taskmanager.dto.request.TaskRequest;
+import com.akul.taskmanager.dto.response.TaskResponse;
+import com.akul.taskmanager.dto.request.TaskUpdateRequest;
 import com.akul.taskmanager.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

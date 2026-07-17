@@ -1,6 +1,6 @@
-package com.akul.taskmanager.dto;
+package com.akul.taskmanager.dto.request;
 
-import com.akul.taskmanager.domain.Status;
+import com.akul.taskmanager.domain.enums.Status;
 import jakarta.validation.constraints.NotNull;
 
 /**

@@ -20,8 +20,5 @@ Next
 - Roles
 
 ## JPA
-
-- cascade = ALL
-- orphanRemoval
 - OneToMany
 - ManyToOne

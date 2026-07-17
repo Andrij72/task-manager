@@ -1,4 +1,4 @@
-package com.akul.taskmanager.domain;
+package com.akul.taskmanager.domain.enums;
 
 /**
  * Status.java.

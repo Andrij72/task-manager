@@ -1,10 +1,10 @@
 package com.akul.taskmanager.mapper;
 
-import com.akul.taskmanager.domain.UserEntity;
-import com.akul.taskmanager.dto.TaskShortResponse;
-import com.akul.taskmanager.dto.UserRequest;
-import com.akul.taskmanager.dto.UserDetailResponse;
-import com.akul.taskmanager.dto.UserResponse;
+import com.akul.taskmanager.domain.entity.UserEntity;
+import com.akul.taskmanager.dto.response.TaskShortResponse;
+import com.akul.taskmanager.dto.request.UserRequest;
+import com.akul.taskmanager.dto.response.UserDetailResponse;
+import com.akul.taskmanager.dto.response.UserResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

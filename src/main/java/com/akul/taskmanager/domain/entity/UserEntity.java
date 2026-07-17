@@ -1,23 +1,24 @@
-package com.akul.taskmanager.domain;
+package com.akul.taskmanager.domain.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.akul.taskmanager.domain.enums.Role;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -42,10 +43,18 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
+    private String password;
 
     @Column(unique = true, nullable = false)
     private String email;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.USER;
 
     @OneToMany(
             mappedBy = "user",
@@ -56,6 +65,12 @@ public class UserEntity {
     @Builder.Default
     private List<TaskEntity> tasks = new ArrayList<>();
 
+    @OneToOne(mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private RefreshTokenEntity refreshToken;
+
+    @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
     @PrePersist
