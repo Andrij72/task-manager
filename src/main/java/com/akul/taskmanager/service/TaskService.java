@@ -15,6 +15,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,10 +37,13 @@ public class TaskService {
     // =====================================================
     // CREATE
     // =====================================================
-    public TaskResponse createTask(TaskRequest request) {
+    public TaskResponse createTask(
+            TaskRequest request,
+            String email
+    ) {
 
-        UserEntity user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new UserNotFoundException(request.userId()));
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
 
         TaskEntity task = TaskEntity.builder()
                 .taskName(request.taskName())
@@ -54,17 +58,20 @@ public class TaskService {
     // =====================================================
     // GET BY ID
     // =====================================================
-    public TaskResponse getById(Long id) {
-        return mapper.toDto(findByIdOrElse(id));
+    public TaskResponse getById(Long taskId, String email) {
+        TaskEntity task = taskRepository.findByIdAndUserEmail(taskId, email)
+                .orElseThrow(() -> new TaskNotFoundException(taskId));
+        return mapper.toDto(task);
     }
 
     // =====================================================
     // UPDATE
     // =====================================================
     @Transactional
-    public TaskResponse updateTask(Long id, TaskUpdateRequest request) {
+    public TaskResponse updateTask(Long taskId, TaskUpdateRequest request, String email) {
 
-        TaskEntity task = findByIdOrElse(id);
+        TaskEntity task = taskRepository.findByIdAndUserEmail(taskId, email)
+                .orElseThrow(() -> new TaskNotFoundException(taskId));
 
         task.setTaskName(request.taskName());
         task.setTaskDescription(request.taskDescription());
@@ -76,22 +83,34 @@ public class TaskService {
     // DELETE
     // =====================================================
     @Transactional
-    public void deleteTask(Long id) {
-        taskRepository.delete(findByIdOrElse(id));
+    public void deleteTask(Long taskId, String email) {
+
+        TaskEntity task = taskRepository.findByIdAndUserEmail(taskId, email)
+                .orElseThrow(() -> new TaskNotFoundException(taskId));
+
+        taskRepository.deleteByIdAndUserEmail(taskId, email);
     }
 
     // =====================================================
     // LIST (CLEAN VERSION)
     // =====================================================
-    public Page<TaskResponse> getTasks(Long userId, Status status, Pageable pageable) {
+    public Page<TaskResponse> getTasks(
+            String email,
+            Status status,
+            Pageable pageable
+    ) {
 
-        if (userId != null && status != null) {
-            return taskRepository.findByUserIdAndStatus(userId, status, pageable)
+        if (email != null && status != null) {
+            return taskRepository.findByUserEmailAndStatus(
+                            email,
+                            status,
+                            pageable
+                    )
                     .map(mapper::toDto);
         }
 
-        if (userId != null) {
-            return taskRepository.findByUserId(userId, pageable)
+        if (email != null) {
+            return taskRepository.findByUserEmail(email, pageable)
                     .map(mapper::toDto);
         }
 
@@ -107,8 +126,13 @@ public class TaskService {
     // =====================================================
     // RECENT
     // =====================================================
-    public Page<TaskResponse> getRecent(Status status, Pageable pageable) {
-        return taskRepository.findRecentByStatus(status, pageable)
+    public Page<TaskResponse> getRecent(Status status,
+                                        String email,
+                                        Pageable pageable) {
+        return taskRepository.findByStatusAndUserEmailOrderByCreatedAtDesc(
+                        status,
+                        email,
+                        pageable)
                 .map(mapper::toDto);
     }
 

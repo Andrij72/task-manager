@@ -2,6 +2,7 @@ package com.akul.taskmanager.repository;
 
 import com.akul.taskmanager.domain.enums.Status;
 import com.akul.taskmanager.domain.entity.TaskEntity;
+import com.akul.taskmanager.dto.response.TaskResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.nio.channels.FileChannel;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -40,27 +42,27 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long>,
     // =====================================================
 
     @Query("""
-        select t
-        from TaskEntity t
-        join fetch t.user
-        where t.id = :id
-    """)
+                select t
+                from TaskEntity t
+                join fetch t.user
+                where t.id = :id
+            """)
     Optional<TaskEntity> findByIdWithUser(@Param("id") Long id);
 
     @Query("""
-        select t
-        from TaskEntity t
-        where t.status = :status
-        order by t.createdAt desc
-    """)
+                select t
+                from TaskEntity t
+                where t.status = :status
+                order by t.createdAt desc
+            """)
     Page<TaskEntity> findRecentByStatus(@Param("status") Status status,
                                         Pageable pageable);
 
     @Query("""
-        select count(t)
-        from TaskEntity t
-        where t.user.id = :userId
-    """)
+                select count(t)
+                from TaskEntity t
+                where t.user.id = :userId
+            """)
     long countByUserId(@Param("userId") Long userId);
 
     // =====================================================
@@ -68,17 +70,17 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long>,
     // =====================================================
 
     @Query(value = """
-        select count(*)
-        from tasks
-        where status = :status
-    """, nativeQuery = true)
+                select count(*)
+                from tasks
+                where status = :status
+            """, nativeQuery = true)
     long countByStatusNative(@Param("status") String status);
 
     @Query(value = """
-        select *
-        from tasks
-        where created_at between :start and :end
-    """, nativeQuery = true)
+                select *
+                from tasks
+                where created_at between :start and :end
+            """, nativeQuery = true)
     List<TaskEntity> findTasksCreatedBetweenNative(
             @Param("start") Instant start,
             @Param("end") Instant end
@@ -98,5 +100,30 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long>,
     // =====================================================
 
     boolean existsByIdAndUserId(Long taskId, Long userId);
+
+    Page<TaskEntity> findByUserEmail(
+            String email,
+            Pageable pageable
+    );
+
+    Page<TaskEntity> findByUserEmailAndStatus(
+            String email,
+            Status status,
+            Pageable pageable
+    );
+
+    Optional<TaskEntity> findByIdAndUserEmail(
+            Long id,
+            String email
+    );
+
+    void deleteByIdAndUserEmail(Long taskId,
+                                String email);
+
+    Page<TaskEntity> findByStatusAndUserEmailOrderByCreatedAtDesc(
+            Status status,
+            String email,
+            Pageable pageable
+    );
 }
 

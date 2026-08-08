@@ -18,9 +18,6 @@ public record TaskRequest(
 
         @NotBlank
         @Size(max = 255)
-        String taskDescription,
-
-        @NotNull
-        Long userId
+        String taskDescription
 ) {
 }

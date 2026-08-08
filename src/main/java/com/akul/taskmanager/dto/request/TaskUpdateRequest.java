@@ -13,10 +13,6 @@ import jakarta.validation.constraints.Size;
  */
 public record TaskUpdateRequest(
 
-        @NotNull
-        @Positive
-        Long taskId,
-
         @NotBlank
         @Size(max = 64)
         String taskName,
