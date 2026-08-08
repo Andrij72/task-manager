@@ -1,9 +1,7 @@
-package com.akul.taskmanager.controller;
+package com.akul.taskmanager.exception;
 
 import com.akul.taskmanager.dto.error.ErrorDetail;
 import com.akul.taskmanager.dto.response.ErrorResponse;
-import com.akul.taskmanager.exception.UserNotFoundException;
-import com.akul.taskmanager.exception.ErrorCode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;

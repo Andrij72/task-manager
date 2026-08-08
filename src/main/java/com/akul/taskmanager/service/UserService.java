@@ -1,6 +1,8 @@
 package com.akul.taskmanager.service;
 
 import com.akul.taskmanager.domain.entity.UserEntity;
+import com.akul.taskmanager.domain.enums.Role;
+import com.akul.taskmanager.dto.request.RegisterRequest;
 import com.akul.taskmanager.dto.response.TaskShortResponse;
 import com.akul.taskmanager.dto.response.UserDetailResponse;
 import com.akul.taskmanager.dto.request.UserRequest;
@@ -14,6 +16,7 @@ import com.akul.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +37,20 @@ public class UserService {
     private final UserMapper userMapper;
     private final TaskMapper taskMapper;
     private final TaskRepository taskRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public UserResponse createUser(UserRequest userRequest) {
+    public UserResponse createUser(RegisterRequest userRequest) {
         if (userRepository.existsByEmail(userRequest.email())) {
             throw new EmailAlreadyExistsException(userRequest.email());
         }
-        UserEntity newUser = userMapper.toEntity(userRequest);
+        UserEntity newUser = UserEntity.builder()
+                .name(userRequest.name())
+                .email(userRequest.email())
+                .password(passwordEncoder.encode(userRequest.password()))
+                .role(Role.USER)
+                .build();
+
         UserEntity savedUser = userRepository.save(newUser);
 
         return userMapper.toDto(savedUser);
@@ -79,10 +89,25 @@ public class UserService {
     public UserResponse updateUser(Long id, UserRequest userRequest) {
         UserEntity userUpd = getUserOrThrow(id);
         checkEmailExists(userRequest.email(), id);
-        userUpd.setName(userRequest.name());
-        userUpd.setEmail(userRequest.email());
+        updateFields(userUpd, userRequest);
 
         return userMapper.toDto(userUpd);
+    }
+
+    @Transactional
+    public UserResponse updateMyProfile(
+            String email,
+            UserRequest request
+    ) {
+
+        UserEntity user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
+
+        checkEmailExists(request.email(), user.getId());
+
+        updateFields(user, request);
+
+        return userMapper.toDto(user);
     }
 
     private void checkEmailExists(String email, Long currentUserId) {
@@ -94,6 +119,14 @@ public class UserService {
                 });
     }
 
+    private void updateFields(
+            UserEntity user,
+            UserRequest request
+    ) {
+        user.setName(request.name());
+        user.setEmail(request.email());
+    }
+
     @Transactional
     public void deleteUser(Long id) {
         UserEntity userDlt = getUserOrThrow(id);
@@ -103,5 +136,11 @@ public class UserService {
     private UserEntity getUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    public UserDetailResponse getUserWithTasksByEmail(String email) {
+        UserEntity userEntity = userRepository.findByEmailWithTasks(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
+        return userMapper.toUserDetailResponse(userEntity, List.of());
     }
 }
