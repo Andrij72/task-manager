@@ -41,18 +41,11 @@ public class TaskService {
             TaskRequest request,
             String email
     ) {
-
         UserEntity user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException(email));
+        TaskEntity newTask = mapper.toEntity(request,user);
 
-        TaskEntity task = TaskEntity.builder()
-                .taskName(request.taskName())
-                .taskDescription(request.taskDescription())
-                .status(Status.OPEN)
-                .user(user)
-                .build();
-
-        return mapper.toDto(taskRepository.save(task));
+        return mapper.toDto(taskRepository.save(newTask));
     }
 
     // =====================================================
