@@ -85,7 +85,7 @@ public class TaskService {
     }
 
     // =====================================================
-    // LIST (CLEAN VERSION)
+    // GET LIST of Tasks
     // =====================================================
     public Page<TaskResponse> getTasks(
             String email,
@@ -144,5 +144,4 @@ public class TaskService {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
-
 }
